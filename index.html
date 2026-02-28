@@ -1,1 +1,129 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APEX FORGE</title>
+<style>
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+  background:#0f1115;
+  color:white;
+  padding:20px;
+}
+h1{margin-bottom:5px;}
+.card{
+  background:#1a1d24;
+  padding:15px;
+  border-radius:16px;
+  margin-bottom:15px;
+}
+input,select{
+  width:100%;
+  padding:10px;
+  margin-top:5px;
+  margin-bottom:10px;
+  border-radius:10px;
+  border:none;
+  background:#2a2f3a;
+  color:white;
+}
+button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:12px;
+  font-weight:bold;
+  background:#f5c842;
+}
+.progress{
+  height:14px;
+  background:#2a2f3a;
+  border-radius:10px;
+  overflow:hidden;
+}
+.progress-bar{
+  height:100%;
+  background:#f5c842;
+}
+.small{font-size:12px;color:#aaa;}
+</style>
+</head>
+<body>
 
+<h1>APEX FORGE</h1>
+<div class="small">Montag nüchtern. Trend zählt.</div>
+
+<div class="card">
+<label>Gewicht (kg)</label>
+<input type="number" step="0.1" id="weight">
+
+<label>Taille (cm)</label>
+<input type="number" step="0.1" id="waist">
+
+<button onclick="save()">Check-in speichern</button>
+</div>
+
+<div class="card">
+<h3>Fortschritt zu 86 kg</h3>
+<div class="progress">
+<div class="progress-bar" id="bar"></div>
+</div>
+<div id="progressText" class="small"></div>
+</div>
+
+<div class="card">
+<h3>Verlauf</h3>
+<div id="history" class="small"></div>
+</div>
+
+<script>
+const startWeight = 93;
+const targetWeight = 86;
+
+function getData(){
+  return JSON.parse(localStorage.getItem("apexData")) || [];
+}
+
+function saveData(data){
+  localStorage.setItem("apexData", JSON.stringify(data));
+}
+
+function save(){
+  const weight = parseFloat(document.getElementById("weight").value);
+  const waist = parseFloat(document.getElementById("waist").value);
+  if(!weight) return;
+
+  const data = getData();
+  data.push({
+    date:new Date().toISOString().split("T")[0],
+    weight,
+    waist
+  });
+  saveData(data);
+  render();
+}
+
+function render(){
+  const data = getData();
+  if(data.length===0) return;
+
+  const last = data[data.length-1].weight;
+  const percent = ((startWeight-last)/(startWeight-targetWeight))*100;
+  document.getElementById("bar").style.width = percent+"%";
+  document.getElementById("progressText").innerText =
+    last+" kg – "+Math.max(0, (last-targetWeight).toFixed(1))+" kg bis Ziel";
+
+  let html="";
+  data.slice().reverse().forEach(e=>{
+    html += e.date+" | "+e.weight+" kg | "+(e.waist||"-")+" cm<br>";
+  });
+  document.getElementById("history").innerHTML=html;
+}
+
+render();
+</script>
+
+</body>
+</html>
